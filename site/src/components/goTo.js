@@ -1,7 +1,7 @@
 import { lenis } from '../lenis.js'
 
 /* Scroll to a section without travelling through everything in between
-   (the pinned story is ~10 screens tall). Jump to just before the target,
+   (the pinned story is ~20 screens tall). Jump to just before the target,
    then slide the last stretch so it still feels like a scroll. */
 export function goTo(id, e) {
   const el = id === 'top' ? document.body : document.getElementById(id)

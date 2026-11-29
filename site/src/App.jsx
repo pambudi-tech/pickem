@@ -1,11 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { motion, AnimatePresence, MotionConfig, useScroll, useTransform } from 'motion/react'
+import { motion, AnimatePresence, MotionConfig, useAnimationControls, useScroll, useTransform } from 'motion/react'
 import Demo from './components/Demo.jsx'
 import Story from './components/Story.jsx'
 import Dock from './components/Dock.jsx'
 import { goTo } from './components/goTo.js'
 import { SwapLabel, useFlash } from './components/SwapLabel.jsx'
-import { startLenis } from './lenis.js'
+import { startLenis, lenis } from './lenis.js'
 
 const ease = [0.23, 1, 0.32, 1]
 
@@ -94,6 +94,17 @@ const word = blurIn(14, 1.2)
 export default function App() {
   useEffect(() => startLenis(), [])
 
+  /* Back to top: land on the hero straight away (no other section flashes by), then let the hero
+     rise into place from below, so it still reads as moving up the page. */
+  const heroRise = useAnimationControls()
+  const backToTop = (e) => {
+    e.preventDefault()
+    if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+    history.replaceState(null, '', location.pathname)
+    heroRise.start({ y: ['22vh', '0vh'], opacity: [0, 1], transition: { duration: 0.9, ease: [0.22, 1, 0.36, 1] } })
+  }
+
   /* Hero → story handoff. The hero scrolls only until its bottom edge is in view (not at all if it
      already fits), then sticks. If it had to scroll, it rests there for HOLD of a screen first, so the
      end of the demo isn't rushed. The next HANDOFF of a screen crossfades it out while the story's
@@ -131,7 +142,7 @@ export default function App() {
 
       <div className="hero-zone" style={{ '--hero-h': heroPx ? `${heroPx}px` : '100svh', '--hero-hold': heroTall ? `${HOLD * 100}svh` : '0px' }}>
       <motion.header className="hero" id="top" ref={heroRef} style={{ opacity: heroOpacity, filter: heroFilter, pointerEvents: heroPointer }}>
-        <div className="wrap">
+        <motion.div className="wrap" animate={heroRise}>
           {/* media first, words underneath */}
           <motion.div className="hero-device" initial={{ opacity: 0, filter: 'blur(18px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 1.4, ease: easeSoft, delay: 0.1 }}>
             <Demo />
@@ -147,7 +158,7 @@ export default function App() {
               The easiest way to keep any image or video you find online.
             </motion.p>
           </motion.div>
-        </div>
+        </motion.div>
 
         {/* scroll cue: fades out with the hero */}
         <motion.div className="scroll-cue" aria-hidden="true" initial={{ opacity: 0, filter: 'blur(6px)' }} animate={{ opacity: 1, filter: 'blur(0px)' }} transition={{ duration: 1, ease: easeSoft, delay: 1.9 }}>
@@ -188,7 +199,7 @@ export default function App() {
         <motion.div className="final" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.5 }} transition={{ duration: 0.7, ease }}>
           <h2>Gotta <span>PickEm</span> All.</h2>
           <DownloadKey big />
-          <a className="to-top" href="#top" onClick={(e) => goTo('top', e)}>
+          <a className="to-top" href="#top" onClick={backToTop}>
             <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>
             Back to top
           </a>

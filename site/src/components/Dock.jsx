@@ -44,7 +44,11 @@ export default function Dock() {
 
   return (
     <motion.nav className="lcd-nav" aria-label="Main" initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 320, damping: 28, delay: 0.2 }}>
-      <a className="lcd-gem" href="#top" aria-label="PickEm home" onClick={(e) => goTo('top', e)}><span className="gem-spin" ref={gemRef} /></a>
+      <a className="lcd-gem" href="#top" aria-label="PickEm home" onClick={(e) => goTo('top', e)}>
+        <span className="gem-spin" ref={gemRef} />
+        {/* slides out on hover (CSS) */}
+        <span className="lcd-gem-label" aria-hidden="true"><span>PickEm</span></span>
+      </a>
 
       <div className="lcd-links" onMouseLeave={() => setHover(null)}>
         {LINKS.map((l, i) => (
