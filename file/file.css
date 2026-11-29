@@ -1,0 +1,107 @@
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --tiffany: #0abab5;
+  --text: #3b404c;
+  --muted: #7d8392;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  width: 320px;
+  font: 12px/1.4 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+  color: var(--text);
+  /* light brushed panel */
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.22) 0 1px, transparent 1px 3px), linear-gradient(#f3f4f7, #e2e5ea);
+}
+.card { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+.hd { display: flex; align-items: center; gap: 7px; font-weight: 700; font-size: 13px; color: #4a505d; text-shadow: 0 1px 0 #fff; }
+.hd img { width: 20px; height: 20px; filter: drop-shadow(0 1px 1px rgba(0,0,0,.18)); }
+
+/* recessed preview well */
+.well {
+  height: 170px; border-radius: 14px; display: grid; place-items: center; overflow: hidden;
+  background: repeating-conic-gradient(#e3e5e9 0 25%, #f1f2f4 0 50%) 0 0 / 12px 12px;
+  box-shadow: inset 0 2px 6px rgba(30,35,50,.22), inset 0 0 0 1px rgba(0,0,0,.06), 0 1px 0 #fff;
+}
+.well img, .well video { max-width: calc(100% - 24px); max-height: 146px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(30,35,50,.15)); }
+.ph { color: var(--muted); font-weight: 600; }
+
+.nm { font-weight: 650; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 0 rgba(255,255,255,.8); }
+.sub { color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+
+.label { font-size: 10.5px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: #8a90a0; margin-bottom: 5px; text-shadow: 0 1px 0 #fff; }
+/* recessed track with raised selected segment */
+.track {
+  display: flex; padding: 3px; gap: 2px; border-radius: 999px;
+  background: linear-gradient(#dde0e5, #e9ebee);
+  box-shadow: inset 0 2px 4px rgba(30,35,50,.2), inset 0 0 0 1px rgba(0,0,0,.05), 0 1px 0 #fff;
+}
+.seg {
+  all: unset; flex: 1; text-align: center; cursor: pointer; padding: 6px 4px; border-radius: 999px;
+  font-size: 11.5px; font-weight: 650; color: #6c7383; text-shadow: 0 1px 0 rgba(255,255,255,.8);
+  transition: color 120ms var(--ease-out), background 120ms var(--ease-out), box-shadow 120ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) { .seg:not([aria-checked="true"]):hover { color: var(--tiffany); } }
+.seg[aria-checked="true"] {
+  color: var(--text);
+  background: linear-gradient(#ffffff, #eceef1);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30,35,50,.2), 0 2px 5px rgba(30,35,50,.1);
+}
+.seg:focus-visible { outline: 2px solid var(--tiffany); outline-offset: 1px; }
+
+.actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
+.btn {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 34px; border-radius: 999px; font-size: 12.5px; font-weight: 650; color: #5a6070; text-shadow: 0 1px 0 #fff;
+  background: linear-gradient(#ffffff, #e8eaee); border: 1px solid #bfc3cb;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30,35,50,.18), 0 3px 6px rgba(30,35,50,.08);
+  transition: box-shadow 80ms, background 80ms, color 120ms var(--ease-out);
+}
+.btn .ic { display: grid; place-items: center; }
+.btn svg { width: 15px; height: 15px; }
+@media (hover: hover) and (pointer: fine) { .btn:not(.pri):hover { color: var(--tiffany); } }
+.btn:active { background: linear-gradient(#e3e6ea, #f2f3f6); box-shadow: inset 0 2px 4px rgba(30,35,50,.2), 0 1px 0 #fff; }
+.btn:focus-visible { outline: 2px solid var(--tiffany); outline-offset: 2px; }
+.btn.pri {
+  color: #fff; text-shadow: 0 -1px 0 rgba(0,70,68,.35); border-color: #08918d;
+  background: linear-gradient(#5ed8d3, #0abab5 55%, #07a5a0);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 1px 2px rgba(0,80,78,.3), 0 3px 8px rgba(10,186,181,.3);
+}
+@media (hover: hover) and (pointer: fine) { .btn.pri:hover { background: linear-gradient(#6ce0db, #12c3be 55%, #08aca7); } }
+.btn.pri:active { background: linear-gradient(#079e99, #0bb5b0); box-shadow: inset 0 2px 5px rgba(0,60,58,.35); }
+.btn[disabled] { opacity: .55; pointer-events: none; }
+.btn.ok:not(.pri) { color: #079e99; }
+
+.err { color: #c43048; font-size: 11.5px; text-align: center; }
+
+/* Embedded in the file's own tab: the file is already on screen, so no preview */
+.x { display: none; }
+.embed body { width: 100%; }
+.embed .well { display: none; }
+.embed .hd span { flex: 1; }
+.embed .x {
+  all: unset; cursor: pointer; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; color: #5a6070;
+  background: linear-gradient(#ffffff, #e8eaee); border: 1px solid #bfc3cb;
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30,35,50,.18); transition: color 120ms var(--ease-out);
+}
+.embed .x svg { width: 12px; height: 12px; }
+@media (hover: hover) and (pointer: fine) { .embed .x:hover { color: var(--tiffany); } }
+.embed .x:active { box-shadow: inset 0 2px 4px rgba(30,35,50,.2); }
+
+/* Stream download in progress: button turns neutral, Tiffany outline grows around the pill */
+.btn { position: relative; }
+.btn.pri.busy, .btn.pri.ok {
+  color: #079e99; text-shadow: 0 1px 0 #fff; border-color: #bfc3cb;
+  background: linear-gradient(#ffffff, #e8eaee);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(30,35,50,.18), 0 3px 6px rgba(30,35,50,.08);
+}
+.outline { position: absolute; left: -4px; top: -4px; pointer-events: none; overflow: visible; transition: opacity 200ms var(--ease-out); }
+.outline rect { fill: none; stroke-width: 2.5; stroke-linecap: round; }
+.outline .bg { stroke: rgba(10,186,181,.16); }
+.outline .fg { stroke: #0abab5; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 300ms var(--ease-out); }
+.outline.done { opacity: 0; }
+.drop { animation: drop 1.1s cubic-bezier(0.65,0,0.35,1) infinite; }
+@keyframes drop { 0% { transform: translateY(-8px); opacity: 0 } 25% { opacity: 1 } 65% { transform: translateY(1px); opacity: 1 } 100% { transform: translateY(5px); opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .drop { animation: none; } }

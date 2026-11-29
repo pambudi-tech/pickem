@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PickEm</title>
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header class="top">
+    <div class="site">
+      <img id="favicon" alt="">
+      <div class="site-text">
+        <div id="host" class="host">—</div>
+        <div id="summary" class="summary">Scanning…</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="pickArea" class="icon-btn" title="Select an area on the page (Alt+Shift+A)">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>
+      </button>
+      <button id="rescan" class="icon-btn" title="Rescan page">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+      </button>
+      <button id="settingsBtn" class="icon-btn" title="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="settings" class="settings" hidden>
+    <label class="switch-row"><input type="checkbox" id="altClick"> <span><b>Alt + click</b> (or Alt + right-click) any element on a page to grab what's under it — works even when right-click is blocked.</span></label>
+    <label class="switch-row" style="margin-top:8px"><input type="checkbox" id="hoverBtn"> <span>Show the <b>PickEm button</b> when hovering images and videos.</span></label>
+    <p class="hint">Right-click menu: <b>Grab assets here</b>. Shortcut: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd> to draw an area.</p>
+  </div>
+
+  <nav id="cats" class="cats"></nav>
+
+  <div class="filters">
+    <input id="search" type="search" placeholder="Filter by name or URL">
+    <label class="min">
+      <span>Min <b id="minVal">0</b>px</span>
+      <input id="minSize" type="range" min="0" max="1200" step="16" value="0">
+    </label>
+  </div>
+
+  <div id="notice" class="notice" hidden></div>
+  <main id="grid" class="grid"></main>
+  <div id="empty" class="empty" hidden></div>
+
+  <footer class="bottom">
+    <div class="sel-row">
+      <button id="selAll" class="link">Select all</button>
+      <button id="selNone" class="link">Clear</button>
+      <span id="selCount" class="sel-count"></span>
+    </div>
+    <div class="opts">
+      <label><span>Images</span>
+        <select id="fmt">
+          <option value="original">Original</option>
+          <option value="png">PNG</option>
+          <option value="jpg">JPG</option>
+          <option value="webp">WebP</option>
+        </select>
+      </label>
+      <label><span>SVG</span>
+        <select id="svgMode">
+          <option value="svg">.svg</option>
+          <option value="png1">PNG 1×</option>
+          <option value="png2">PNG 2×</option>
+          <option value="png4">PNG 4×</option>
+        </select>
+      </label>
+      <label id="modeRow"><span>Save as</span>
+        <select id="mode">
+          <option value="zip">One ZIP</option>
+          <option value="files">Separate files</option>
+        </select>
+      </label>
+    </div>
+    <button id="download" class="primary">Download</button>
+  </footer>
+
+  <div id="toast" class="toast" hidden>
+    <div class="toast-text"><span id="toastText"></span><button id="toastCancel" class="link">Cancel</button></div>
+    <div class="bar"><i id="toastBar"></i></div>
+  </div>
+
+  <dialog id="hlsDialog" class="dlg">
+    <form method="dialog">
+      <h3>Choose quality</h3>
+      <div id="hlsOptions" class="hls-options"></div>
+      <menu><button value="cancel" class="link">Cancel</button></menu>
+    </form>
+  </dialog>
+
+  <script src="../lib/mux.min.js"></script>
+  <script src="../lib/zip.js"></script>
+  <script src="../lib/classify.js"></script>
+  <script src="../lib/hls.js"></script>
+  <script src="panel.js"></script>
+</body>
+</html>

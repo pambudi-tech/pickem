@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PickEm</title>
+  <link rel="stylesheet" href="file.css">
+</head>
+<body>
+  <div class="card">
+    <header class="hd">
+      <img src="../icons/icon48.png" alt="">
+      <span>PickEm</span>
+      <button id="close" class="x" title="Close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button>
+    </header>
+
+    <div class="well" id="well"><span class="ph" id="ph">Loading…</span></div>
+
+    <div class="meta">
+      <div class="nm" id="name">—</div>
+      <div class="sub" id="sub"></div>
+    </div>
+
+    <div class="formats" id="formatsWrap" hidden>
+      <div class="label">Save as</div>
+      <div class="track" id="formats" role="radiogroup" aria-label="Format"></div>
+    </div>
+
+    <div class="actions">
+      <button id="copy" class="btn">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></span>
+        <span class="lbl" id="copyLbl">Copy</span>
+      </button>
+      <button id="download" class="btn pri">
+        <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg></span>
+        <span class="lbl" id="dlLbl">Download</span>
+      </button>
+    </div>
+    <div class="err" id="err" hidden></div>
+  </div>
+  <script src="../lib/mux.min.js"></script>
+  <script src="../lib/hls.js"></script>
+  <script src="../lib/gifenc.js"></script>
+  <script src="file.js"></script>
+</body>
+</html>

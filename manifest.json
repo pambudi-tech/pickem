@@ -1,0 +1,81 @@
+{
+  "manifest_version": 3,
+  "name": "PickEm",
+  "version": "1.0.0",
+  "description": "Find and download every asset on a page (images, inline SVG, GIF, video, fonts, Lottie), sorted into categories.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "downloads",
+    "storage",
+    "webRequest",
+    "sidePanel",
+    "contextMenus",
+    "tabs",
+    "clipboardWrite",
+    "offscreen",
+    "nativeMessaging"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel/panel.html"
+  },
+  "action": {
+    "default_title": "PickEm",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle",
+      "js": [
+        "content/svg.js",
+        "content/scanner.js",
+        "content/picker.js"
+      ]
+    }
+  ],
+  "commands": {
+    "area-pick": {
+      "suggested_key": {
+        "default": "Alt+Shift+A"
+      },
+      "description": "Draw an area on the page to grab its assets"
+    }
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/icon48.png",
+        "file/file.html",
+        "file/file.css",
+        "file/file.js",
+        "icons/gem-spin.png"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5vSRhtjlbQY/8cayqsglnclk7zL0u2/SfMK9Ewo9nUxMuzN2B1GSaxXkngqpRLmhhau56ITAazUROZkgHMRmtKys4SJs6jdpNHWkplHHXrgocrjxaZa5YTUaxTeT529t3QfAefcVjSCfk+eNiz9FxR64qkBhGO2k8PcO3aqhr+R0xBUA/RcoYkgUUvGE4S8XPROpVXRaMhgVGyCSfwom0qU4vazzi6jZyHpZWBWtrHtdZ+dSo4Igf9Cx+sMv3JY6vfoGX2yKkSxL0enb9Kk+dIpsikdRZKjkPs5K8lUJYAWyjv2K8gF5CWJoDuFTn5tuKmNEnBEeG3MJvI0cvblDfQIDAQAB"
+}
