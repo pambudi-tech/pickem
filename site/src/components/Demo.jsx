@@ -88,15 +88,15 @@ const CLICKS = { [I.aClick]: 0, [I.aDl]: 0, [I.bClick]: 0, [I.bDl]: 0, [I.dDl]: 
 
 /* ---------- small pieces ---------- */
 /* real assets (see site/public/demo and the footer credits) */
-const SRC = { gem: '/demo/teal-bmw.jpg', round: '/demo/diamond-black.jpg', spin: '/demo/diamond-mine.gif', ring: '/demo/sneakers.jpg', pattern: '/demo/abstract-blue.jpg', paint: '/demo/teal-watercolor.jpg', poster: '/demo/diamonds-poster.jpg' }
-const VIDEO = { src: '/demo/diamonds.mp4', poster: '/demo/diamonds-poster.jpg' }
+const SRC = { gem: '/demo/teal-bmw.webp', round: '/demo/diamond-black.webp', spin: '/demo/diamond-mine.webp', ring: '/demo/sneakers.webp', pattern: '/demo/abstract-blue.webp', paint: '/demo/teal-watercolor.webp', poster: '/demo/diamonds-poster.webp' }
+const VIDEO = { src: '/demo/diamonds.mp4', poster: '/demo/diamonds-poster.webp' }
 
-/* Lucide icons (ISC licence), drawn as the page's icon set */
+/* Lucide icons (ISC licence), drawn as the page's icon set: image, camera, gem */
 const IconSet = () => (
   <span className="icons-row">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><circle cx="9" cy="9" r="2" /><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" /></svg>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" /><circle cx="12" cy="13" r="3" /></svg>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z" /><path d="M11 3 8 9l4 13 4-13-3-6" /><path d="M2 9h20" /></svg>
   </span>
 )
 
@@ -155,7 +155,7 @@ function Popover({ k, label, busy, allState }) {
       transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
     >
       <div className="hd">
-        <div className="brand"><img src="/icon48.png" alt="" /><span>PickEm</span><span className="count">{title}</span></div>
+        <div className="brand"><img src="/icon48.webp" alt="" /><span>PickEm</span><span className="count">{title}</span></div>
         <span className="pb icon"><Svg d="area" /></span>
         {rows.length > 1 && (
           <span className={`pb pri ${allState ? 'pressed' : ''}`}>
@@ -246,7 +246,7 @@ export default function Demo() {
       <div className="device">
         <div className="screen">
           <div className="stage-fit" ref={wrapRef} style={narrow ? undefined : { height: viewH }}>
-            <motion.div className="stage" style={{ width: W, height: H, scale: zoom, transformOrigin: '0 0' }} initial={false} animate={{ opacity: p === I.reset ? 0 : 1, x: cam.x, y: cam.y }} transition={{ opacity: { duration: 0.4 }, x: { duration: 0.7, ease: [0.45, 0, 0.2, 1] }, y: { duration: 0.7, ease: [0.45, 0, 0.2, 1] } }} aria-hidden="true">
+            <motion.div className="stage" style={{ width: W, height: H, scale: zoom, transformOrigin: '0 0' }} initial={false} animate={{ x: cam.x, y: cam.y }} transition={{ x: { duration: 0.7, ease: [0.45, 0, 0.2, 1] }, y: { duration: 0.7, ease: [0.45, 0, 0.2, 1] } }} aria-hidden="true">
               {/* the asset board */}
               <div className="page">
                 {PAGE.map((el) => (

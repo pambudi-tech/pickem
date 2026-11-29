@@ -2,6 +2,11 @@
 
 const CONTENT_FILES = ['content/svg.js', 'content/scanner.js', 'content/picker.js'];
 
+// PickEm stays out of its own website, so the live demo there isn't covered by the real thing.
+// (The manifest's content_scripts.exclude_matches covers automatic injection; this covers ours.)
+const OWN_SITE = /^https?:\/\/pickem\.pambudi\.xyz(\/|$)/;
+const isOwnSite = (url) => OWN_SITE.test(url || '');
+
 // Clicking the toolbar icon opens the side panel (falls back to a small window if the
 // browser has no side panel support).
 chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: false }).catch(() => {});
@@ -19,7 +24,10 @@ chrome.runtime.onInstalled.addListener(async () => {
   });
   // Tabs that were already open don't get content scripts automatically: add them now.
   const tabs = await chrome.tabs.query({ url: ['http://*/*', 'https://*/*', 'file://*/*'] });
-  for (const t of tabs) chrome.scripting.executeScript({ target: { tabId: t.id, allFrames: true }, files: CONTENT_FILES }).catch(() => {});
+  for (const t of tabs) {
+    if (isOwnSite(t.url)) continue;
+    chrome.scripting.executeScript({ target: { tabId: t.id, allFrames: true }, files: CONTENT_FILES }).catch(() => {});
+  }
 });
 
 // Send a message to the page; if PickEm isn't loaded there yet, inject it and try again.
@@ -32,7 +40,7 @@ async function sendToPage(tabId, frameId, msg) {
 }
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (!tab?.id) return;
+  if (!tab?.id || isOwnSite(tab.url)) return;
   if (info.menuItemId === 'ag-here') sendToPage(tab.id, info.frameId ?? 0, { type: 'ag:pickContext', srcUrl: info.srcUrl || '', linkUrl: info.linkUrl || '' });
   if (info.menuItemId === 'ag-area') sendToPage(tab.id, 0, { type: 'ag:areaPick' });
 });
@@ -40,7 +48,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
 chrome.commands.onCommand.addListener(async (cmd) => {
   if (cmd !== 'area-pick') return;
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab?.id) sendToPage(tab.id, 0, { type: 'ag:areaPick' });
+  if (tab?.id && !isOwnSite(tab.url)) sendToPage(tab.id, 0, { type: 'ag:areaPick' });
 });
 
 // ---------- network log ----------

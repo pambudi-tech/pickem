@@ -4,7 +4,7 @@ import { motion, AnimatePresence, useScroll, useMotionValueEvent, useTransform }
 const ease = [0.23, 1, 0.32, 1]
 
 /* step 4: the same assets as the hero board */
-const TILES = ['/demo/teal-bmw.jpg', '/demo/diamond-black.jpg', '/demo/diamond-mine.gif', '/demo/sneakers.jpg', '/demo/abstract-blue.jpg', '/demo/diamonds-poster.jpg']
+const TILES = ['/demo/teal-bmw.webp', '/demo/diamond-black.webp', '/demo/diamond-mine.webp', '/demo/sneakers.webp', '/demo/abstract-blue.webp', '/demo/diamonds-poster.webp']
 
 /* small Lucide-style glyphs for the video player (ISC) */
 const Ico = {
@@ -68,7 +68,7 @@ const Pic = ({ src }) => <div className="pic"><img src={src} alt="" draggable="f
 function SceneRightClick({ fixed }) {
   return (
     <>
-      <Pic src="/demo/teal-bmw.jpg" />
+      <Pic src="/demo/teal-bmw.webp" />
       <AnimatePresence>
         {!fixed && (
           <motion.div key="menu" className="menu" {...menuIn} transition={{ duration: 0.25, ease }}>
@@ -86,7 +86,7 @@ function SceneRightClick({ fixed }) {
 function SceneButton({ fixed }) {
   return (
     <>
-      <Pic src="/demo/sneakers.jpg" />
+      <Pic src="/demo/sneakers.webp" />
       <AnimatePresence>
         {!fixed && (
           <motion.ul key="keys" className="chores shortcuts" {...fadeUp} transition={{ duration: 0.4, ease, delay: 0.1 }}>
@@ -104,12 +104,12 @@ function SceneButton({ fixed }) {
             <motion.span className="ping gem-ping" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: [0.6, 0.6, 2.2], opacity: [0, 1, 0] }} transition={{ duration: 1.6, times: [0, 0.66, 1], ease: 'easeOut' }} />
             <motion.div className="pop story-pop" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.25, ease, delay: 1.18 }}>
               <div className="hd">
-                <div className="brand"><img src="/icon48.png" alt="" /><span>PickEm</span><span className="count">1</span></div>
+                <div className="brand"><img src="/icon48.webp" alt="" /><span>PickEm</span><span className="count">1</span></div>
                 <span className="pb icon"><PopIcon k="close" /></span>
               </div>
               <div className="list">
                 <div className="row">
-                  <div className="th"><img src="/demo/sneakers.jpg" alt="" /></div>
+                  <div className="th"><img src="/demo/sneakers.webp" alt="" /></div>
                   <div className="meta"><div className="nm">sneakers.jpg</div><div className="sub">JPG · 1400×2100</div></div>
                   <div className="btns">
                     <span className="pb icon"><PopIcon k="copy" /></span>
@@ -135,7 +135,7 @@ function SceneButton({ fixed }) {
 function SceneVideo({ fixed }) {
   return (
     <>
-      <div className="pic video"><video src="/demo/diamonds.mp4" poster="/demo/diamonds-poster.jpg" autoPlay muted loop playsInline /></div>
+      <div className="pic video"><video src="/demo/diamonds.mp4" poster="/demo/diamonds-poster.webp" autoPlay muted loop playsInline /></div>
       <div className="player" aria-hidden="true">
         <Glyph k="play" />
         <span className="player-track"><i /></span>
@@ -187,7 +187,7 @@ function SceneGrid({ fixed }) {
 function SceneShare({ fixed }) {
   return (
     <>
-      <Pic src="/demo/teal-bmw.jpg" />
+      <Pic src="/demo/teal-bmw.webp" />
       <AnimatePresence>
         {!fixed && (
           <motion.ol key="chores" className="chores" {...fadeUp} transition={{ duration: 0.4, ease, delay: 0.1 }}>
@@ -199,7 +199,7 @@ function SceneShare({ fixed }) {
         {fixed && <motion.div key="cmdv" className="alt-cap" {...keyDrop} transition={{ duration: 0.5, ease }}>⌘ V</motion.div>}
         {fixed && (
           <motion.div key="bubble" className="bubble" initial={{ opacity: 0, y: 30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 10, transition: { duration: 0.2 } }} transition={{ duration: 0.5, ease, delay: 0.25 }}>
-            <img className="bubble-pic" src="/demo/teal-bmw.jpg" alt="" />
+            <img className="bubble-pic" src="/demo/teal-bmw.webp" alt="" />
             <span>love this one 👀</span>
           </motion.div>
         )}

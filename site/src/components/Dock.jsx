@@ -30,7 +30,7 @@ export default function Dock() {
   const lit = hover ?? active
   const [sent, flash] = useFlash()
 
-  /* the gem turns as you scroll: gem-spin.png is the extension's pre-rendered 3D turn
+  /* the gem turns as you scroll: gem-spin.webp is the extension's pre-rendered 3D turn
      (12 frames across) with a shimmering sparkle (8 frames down) */
   const gemRef = useRef(null)
   const { scrollY } = useScroll()

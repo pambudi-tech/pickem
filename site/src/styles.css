@@ -79,7 +79,7 @@ kbd {
 }
 .lcd-nav::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.08), transparent 40%); }
 .lcd-gem { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 9px; }
-.lcd-gem .gem-spin { display: block; width: 24px; height: 24px; background: url(/gem-spin.png) no-repeat 0 0 / 288px 192px; filter: drop-shadow(0 0 8px rgba(10,186,181,.5)); }
+.lcd-gem .gem-spin { display: block; width: 24px; height: 24px; background: url(/gem-spin.webp) no-repeat 0 0 / 288px 192px; filter: drop-shadow(0 0 8px rgba(10,186,181,.5)); }
 .lcd-links { display: flex; align-items: center; }
 .lcd-item { display: flex; align-items: center; }
 .lcd-dot { width: 3px; height: 3px; border-radius: 50%; background: #3a3f46; }
@@ -145,9 +145,12 @@ h1 .accent { display: block; color: var(--tiff); text-shadow: 0 1px 0 rgba(255,2
 }
 .device, .screen { position: relative; }
 /* clips the phone camera's zoomed view (see Demo.jsx); on desktop the stage fits exactly */
-.stage-fit { position: relative; width: 100%; overflow: hidden; }
+/* desktop: the board fits exactly, so nothing is clipped and shadows can spill out naturally */
+.stage-fit { position: relative; width: 100%; overflow: visible; }
 /* phones show a zoomed crop of the board: fade its edges into the page instead of a hard cut */
 @media (max-width: 600px) {
+  /* phones clip the zoomed camera view (edges fade, below) */
+  .stage-fit { overflow: hidden; }
   .stage-fit {
     -webkit-mask: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent), linear-gradient(transparent, #000 18px, #000 calc(100% - 18px), transparent);
     -webkit-mask-composite: source-in;
@@ -157,7 +160,7 @@ h1 .accent { display: block; color: var(--tiff); text-shadow: 0 1px 0 rgba(255,2
 }
 
 /* ---------- stage (demo internals, fixed 960×600) ---------- */
-.stage { position: absolute; top: 0; left: 0; overflow: hidden; background: transparent; font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.stage { position: absolute; top: 0; left: 0; overflow: visible; background: transparent; font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
 .page { position: absolute; inset: 0; }
 .page-el { position: absolute; border-radius: 12px; overflow: hidden; box-shadow: 0 0 0 1px rgba(0,0,0,.06); }
 
@@ -165,20 +168,21 @@ h1 .accent { display: block; color: var(--tiff); text-shadow: 0 1px 0 rgba(255,2
 .asset { position: relative; width: 100%; height: 100%; container-type: size; overflow: hidden; display: grid; place-items: center; background: #e9ebee; }
 .asset img, .asset video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .a-icons { background: repeating-conic-gradient(#eceef1 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
-.icons-row { display: flex; gap: 10cqmin; color: #1d2026; }
-.icons-row svg { width: 22cqmin; height: 22cqmin; }
+.icons-row { display: flex; gap: 12cqmin; color: #1d2026; }
+.icons-row svg { width: 34cqmin; height: 34cqmin; }
 /* in the popover, thumbnails show the whole file on the checkerboard, like the real one */
 .pop .th .asset { background: transparent; }
 .pop .th .asset img, .pop .th .asset video { position: static; width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 
 /* hover pebble (matches PickEm's own) */
 .hb { position: absolute; width: 36px; height: 36px; border-radius: 999px; display: grid; place-items: center; background: radial-gradient(120% 85% at 50% 0%, #ffffff 0%, #f5f6f8 48%, #dde0e6 100%); border: 1px solid rgba(140,146,158,.85); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 3px rgba(30,35,50,.14), 0 1px 1px rgba(0,0,0,.28), 0 4px 12px rgba(0,0,0,.32); }
-.hb .gem { display: block; width: 28px; height: 28px; background: url(/gem-spin.png) no-repeat 0 0 / 336px 224px; filter: drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 1px 1px rgba(0,60,58,.25)); }
+.hb .gem { display: block; width: 28px; height: 28px; background: url(/gem-spin.webp) no-repeat 0 0 / 336px 224px; filter: drop-shadow(0 1px 0 rgba(255,255,255,.95)) drop-shadow(0 1px 1px rgba(0,60,58,.25)); }
 
 
 /* area overlay */
-.ov { position: absolute; inset: 0; background: rgba(20,30,40,.18); }
-.tip { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #4a505d; padding: 8px 16px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 0 #fff; background: linear-gradient(#fff, #e8eaee); border: 1px solid #c4c8d0; box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(30,35,50,.22); }
+.ov { position: absolute; inset: 0; } /* area-select layer: just the tip, no dimming (hero demo) */
+/* drawn on the 960-wide board, which is shown scaled down: sized up so it still reads */
+.tip { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); color: #4a505d; padding: 12px 24px; border-radius: 999px; font-size: 19px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 0 #fff; background: linear-gradient(#fff, #e8eaee); border: 1px solid #c4c8d0; box-shadow: inset 0 1px 0 #fff, 0 4px 14px rgba(30,35,50,.22); }
 .sel { position: absolute; border: 2px solid var(--tiff); background: rgba(10,186,181,.14); border-radius: 6px; box-shadow: 0 0 0 1px rgba(255,255,255,.6); }
 
 /* popover (mirrors content/picker.js) */
