@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, useScroll, useMotionValueEvent } from 'motion/react'
 import { goTo } from './goTo.js'
+import { SwapLabel, useFlash } from './SwapLabel.jsx'
 
 const LINKS = [
   { id: 'install', label: 'INSTALL' },
@@ -27,6 +28,7 @@ export default function Dock() {
   }, [])
 
   const lit = hover ?? active
+  const [sent, flash] = useFlash()
 
   /* the gem turns as you scroll: gem-spin.png is the extension's pre-rendered 3D turn
      (12 frames across) with a shimmering sparkle (8 frames down) */
@@ -68,7 +70,9 @@ export default function Dock() {
         ))}
       </div>
 
-      <motion.a className="lcd-get" href="/pickem.zip" download whileTap={{ scale: 0.95 }} aria-label="Download PickEm">↓ GET</motion.a>
+      <motion.a className="lcd-get" href="/pickem.zip" download whileTap={{ scale: 0.95 }} onClick={flash} aria-label="Download PickEm">
+        <SwapLabel on={sent} idle="↓ GET" done="✓ OK" />
+      </motion.a>
     </motion.nav>
   )
 }
