@@ -86,6 +86,7 @@ async function loadStream() {
   const pl = await AGHls.inspect(f.url);
   if (pl.encrypted) { $('#sub').textContent = 'Encrypted (DRM) · can’t be saved'; $('#download').disabled = true; return; }
   f.pick = AGHls.best(pl);
+  renderFormats();
   const bits = ['MP4'];
   const v = pl.master ? [...pl.variants].sort((a, b) => b.bandwidth - a.bandwidth)[0] : null;
   if (v?.resolution) bits.push(v.resolution.replace('x', '×'));
@@ -112,7 +113,7 @@ function startProgress(btn) {
 function setProgress(btn, p) {
   const pct = Math.round(p * 100);
   btn.querySelector('.outline .fg').style.strokeDashoffset = String(100 - pct);
-  $('#dlLbl').textContent = pct < 100 ? `Downloading ${pct}%` : 'Saving…';
+  $('#dlLbl').textContent = pct < 100 ? `${isVid() && format === 'gif' ? 'Making GIF' : 'Downloading'} ${pct}%` : 'Saving…';
 }
 function endProgress(btn, ok) {
   const o = btn.querySelector('.outline');
@@ -121,7 +122,7 @@ function endProgress(btn, ok) {
   btn.querySelector('.ic').innerHTML = ok ? OK_ICON : DL_ICON;
   $('#dlLbl').textContent = ok ? 'Saved' : 'Failed';
   btn.classList.toggle('ok', ok);
-  setTimeout(() => { btn.querySelector('.ic').innerHTML = DL_ICON; $('#dlLbl').textContent = 'Download MP4'; btn.classList.remove('ok'); }, 1500 + (ok ? 300 : 0));
+  setTimeout(() => { btn.querySelector('.ic').innerHTML = DL_ICON; $('#dlLbl').textContent = dlDefault(); btn.classList.remove('ok'); }, 1500 + (ok ? 300 : 0));
 }
 
 function renderSub() {
@@ -129,6 +130,9 @@ function renderSub() {
 }
 
 function formatsFor() {
+  // Videos: the file itself, or its first 10 seconds as a GIF (made only when copied or saved)
+  if (f.kind === 'video') return [['original', (f.ext || 'mp4').toUpperCase()], ['gif', 'GIF']];
+  if (f.kind === 'stream' && f.pick) return [['original', 'MP4'], ['gif', 'GIF']];
   if (f.kind === 'svg') return [['original', 'SVG'], ['png1', 'PNG 1×'], ['png2', 'PNG 2×'], ['png4', 'PNG 4×']];
   // Animations: keep them moving; still formats are labeled so it's clear they're one frame
   // Any animation (WebP, APNG…) can be saved as GIF: Giphy's own GIF when it has one, otherwise converted here
@@ -170,8 +174,12 @@ function copyGif(gifUrl) {
 function updateLabels() {
   if (f.kind === "svg") $("#copyLbl").textContent = format === "original" ? "Copy code" : "Copy image";
   else if (f.kind === "image") $("#copyLbl").textContent = isAnim() ? (format === "gif" || f.ext === "gif" ? "Copy GIF" : "Copy animation") : "Copy image";
+  if (isVid()) $('#dlLbl').textContent = dlDefault();
   updateHelperLabels();
 }
+
+const isVid = () => f.kind === 'video' || f.kind === 'stream';
+const dlDefault = () => isVid() && format === 'gif' ? 'Download GIF' : f.kind === 'stream' ? 'Download MP4' : 'Download';
 
 // ---------- conversion ----------
 function svgSize(text) {
@@ -234,7 +242,8 @@ const animUrl = () => (format === 'gif' && f.gifTwin) || f.url;
 const animName = () => format === 'gif' && f.gifTwin ? `${safe(f.base)}.gif` : `${safe(f.base)}.${f.ext}`;
 function updateHelperLabels() {
   if (!helperOn) return;
-  if (f.kind === 'stream' || f.kind === 'video' || f.kind === 'audio') $('#copyLbl').textContent = 'Copy video';
+  if (isVid() && format === 'gif') $('#copyLbl').textContent = 'Copy GIF';
+  else if (f.kind === 'stream' || f.kind === 'video' || f.kind === 'audio') $('#copyLbl').textContent = 'Copy video';
   else if (isAnim()) $('#copyLbl').textContent = format === 'gif' || f.ext === 'gif' ? 'Copy GIF' : 'Copy animation';
 }
 // Stream the bytes of a file to the helper, which puts it on the clipboard
@@ -264,6 +273,15 @@ async function helperCopyStream() {
 
 $('#copy').onclick = () => {
   if ($('#copy').classList.contains('busy')) return;
+  if (helperOn && isVid() && format === 'gif') { // make the GIF here, then the helper puts the file on the clipboard
+    const btn = $('#copy');
+    btn.classList.add('busy');
+    videoGifBlob(p => { $('#copyLbl').textContent = `Making GIF ${Math.round(p * 100)}%`; })
+      .then(async gif => sendToHelper(new Uint8Array(await gif.arrayBuffer()), `${safe(f.base)}.gif`))
+      .then(() => { btn.classList.remove('busy'); $('#copyLbl').textContent = 'Copy GIF'; flashLabel($('#copyLbl'), 'Copied'); },
+            e => { btn.classList.remove('busy'); $('#copyLbl').textContent = 'Copy GIF'; flashLabel($('#copyLbl'), 'Failed', false); showError(e.message); });
+    return;
+  }
   if (helperOn && f.kind === 'stream' && f.pick) return helperCopyStream();
   if (helperOn && format === 'gif' && !f.gifTwin) { // convert here, then hand the GIF file to the helper
     $('#copy').classList.add('busy');
@@ -291,8 +309,27 @@ $('#copy').onclick = () => {
   job.then(() => flashLabel($('#copyLbl'), 'Copied'), e => { flashLabel($('#copyLbl'), 'Failed', false); showError(e.message); });
 };
 
+// The first 10 seconds of the video as a GIF. onProgress(0..1)
+async function videoGifBlob(onProgress) {
+  let src = f.url, from = 0;
+  if (f.kind === 'stream') { src = (await AGHls.preview(f.url, { seconds: 10, maxBytes: 150e6, minHeight: 480 })).blob; from = 0.3; onProgress(from); }
+  return AGGif.fromVideo(src, { seconds: 10, onProgress: p => onProgress(from + p * (1 - from)) });
+}
+
 $('#download').onclick = async () => {
   const btn = $('#download');
+  if (isVid() && format === 'gif') { // the first 10 seconds as a GIF, made now
+    if (btn.classList.contains('busy')) return;
+    startProgress(btn);
+    try {
+      const gif = await videoGifBlob(p => setProgress(btn, p));
+      const url = URL.createObjectURL(gif);
+      await chrome.downloads.download({ url, filename: `${safe(f.base)}.gif`, conflictAction: 'uniquify' });
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+      endProgress(btn, true);
+    } catch (e) { endProgress(btn, false); showError(e.message); }
+    return;
+  }
   if (f.kind === 'stream') {
     if (btn.classList.contains('busy') || !f.pick) return;
     startProgress(btn);

@@ -10,6 +10,7 @@ const MIME_EXT = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/gif': 'gif', 
 const ICON = {
   dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14"/></svg>',
   copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h9"/></svg>',
+  gif: '<svg viewBox="0 0 24 24"><text x="12" y="15.6" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="800" letter-spacing="-.2" fill="currentColor">GIF</text></svg>',
   open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
 };
 
@@ -362,6 +363,15 @@ function card(a, listMode) {
     if (a.dash) act(ICON.dl, 'Download as MP4', () => { chrome.runtime.sendMessage({ type: 'ag:saveStream', url: a.url, candidates: a.candidates, tabId: state.tabId }); toast('Downloading in the background — it’ll land in Downloads', 1); hideToast(2500); });
     else if (!/\.mpd(\?|$)/.test(a.url)) act(ICON.dl, 'Download as MP4', () => downloadStream(a));
   } else act(ICON.dl, 'Download', () => downloadItems([a], 'files'));
+  // Videos: copy the first 10 seconds as a GIF. Nothing is encoded until this is clicked.
+  // (Only the Mac helper can put a GIF file on the clipboard; without it the GIF is saved.)
+  if ((a.kind === 'video' && /^https?:/.test(a.url)) || (a.kind === 'stream' && !/\.mpd(\?|$)/.test(a.url))) act(ICON.gif, 'Copy as GIF', async () => {
+    if (gifJobs.has(a.url)) return;
+    const helper = !!(await chrome.runtime.sendMessage({ type: 'ag:helperStatus' }).catch(() => false));
+    gifJobs.set(a.url, helper);
+    toast('Making GIF…', 0);
+    chrome.runtime.sendMessage({ type: 'ag:saveGif', mode: helper ? 'gifcopy' : 'gif', url: a.url, kind: a.kind, candidates: a.candidates, name: videoName(), tabId: state.tabId });
+  });
   const isSvg = a.svgText || a.ext === 'svg' || a.kind === 'svg';
   act(ICON.copy, isSvg ? 'Copy SVG code' : a.kind === 'image' && (a.ext === 'gif' || a.ext === 'apng') ? 'Copy GIF' : a.kind === 'image' ? 'Copy image' : 'Copy link', async b => {
     try {
@@ -382,7 +392,7 @@ function card(a, listMode) {
     } catch (e) { b.innerHTML = '✕'; b.title = 'Copy failed: ' + e.message; }
     setTimeout(() => { b.innerHTML = ICON.copy; }, 1200);
   });
-  act(ICON.open, 'Open in new tab', () => {
+  if (a.kind !== 'video' && a.kind !== 'stream') act(ICON.open, 'Open in new tab', () => {
     const url = a.svgText ? URL.createObjectURL(new Blob([a.svgText], { type: 'image/svg+xml' })) : a.url;
     chrome.tabs.create({ url, index: undefined, active: true });
   });
@@ -525,6 +535,14 @@ function fileName(a, ext, n) {
 }
 
 // ---------- downloads ----------
+// GIFs from videos are made in the background; it reports progress here
+const gifJobs = new Map(); // url -> copying through the Mac helper?
+chrome.runtime.onMessage.addListener(msg => {
+  if ((msg.mode !== 'gif' && msg.mode !== 'gifcopy') || !gifJobs.has(msg.url)) return;
+  if (msg.type === 'ag:streamProgress') toast(`Making GIF ${Math.round(msg.p * 100)}%`, msg.p);
+  if (msg.type === 'ag:streamDone') { toast(gifJobs.get(msg.url) ? 'GIF copied — paste anywhere' : 'GIF saved to Downloads (copying needs the Mac helper)', 1); gifJobs.delete(msg.url); hideToast(2500); }
+  if (msg.type === 'ag:streamError') { gifJobs.delete(msg.url); toast(msg.error || 'Couldn’t make the GIF', 0); hideToast(4000); }
+});
 let abortCtl = null;
 let toastTimer = null;
 function toast(text, p) {

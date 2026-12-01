@@ -677,7 +677,7 @@
     bad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>',
     wait: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="6" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>',
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></svg>',
-    newtab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+    gif: '<svg viewBox="0 0 24 24"><text x="12" y="15.6" text-anchor="middle" font-family="system-ui,-apple-system,sans-serif" font-size="10.5" font-weight="800" letter-spacing="-.2" fill="currentColor">GIF</text></svg>',
     area: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/></svg>',
   };
 
@@ -815,15 +815,6 @@
       const btns = document.createElement('div');
       btns.className = 'btns';
       const isVideo = a.kind === 'video' || a.kind === 'stream' || a.kind === 'audio';
-      if (isVideo && !a.dash) {
-        // Videos: open in a new tab instead of copying (stream links play there, with PickEm's card)
-        const op = document.createElement('button');
-        op.className = 'icon';
-        op.innerHTML = `<span class="ic">${SVG.newtab}</span>`;
-        op.dataset.tip = 'Open in new tab';
-        op.onclick = () => chrome.runtime.sendMessage({ type: 'ag:openTab', url: a.url });
-        btns.appendChild(op);
-      }
       const cp = document.createElement('button');
       cp.className = 'icon';
       cp.innerHTML = `<span class="ic">${SVG.copy}</span>`;
@@ -858,6 +849,25 @@
           chrome.runtime.sendMessage({ type: 'ag:saveStream', url: a.url, candidates: a.candidates, name: videoTitle(a.liveEl), target: videoTarget(a.liveEl) });
         };
         btns.appendChild(dl);
+      }
+      // Videos: copy the first 10 seconds as a GIF. Nothing is encoded until this is clicked.
+      // (Only the Mac helper can put a GIF file on the clipboard; without it the GIF is saved.)
+      if ((a.kind === 'video' && !a.url.startsWith('blob:')) || (a.kind === 'stream' && a.ext !== 'mpd')) {
+        const gb = document.createElement('button');
+        gb.className = 'icon';
+        gb.innerHTML = `<span class="ic">${SVG.gif}</span>`;
+        const tip = () => helperOn ? 'Copy as GIF' : 'Save as GIF';
+        gb.dataset.tip = tip();
+        gb.onmouseenter = () => { if (!gb.classList.contains('busy')) gb.dataset.tip = tip(); };
+        gb.onclick = () => {
+          if (gb.classList.contains('busy')) return;
+          const mode = helperOn ? 'gifcopy' : 'gif';
+          Object.assign(gb, { _icon: SVG.gif, _tip: tip(), _doneTip: helperOn ? 'Copied — paste anywhere' : 'Saved to Downloads', _busyIcon: SVG.gif, _busyWord: 'Making GIF' });
+          streamButtons.set(`${mode}|${a.url}`, gb);
+          setBusy(gb, 0, SVG.gif);
+          chrome.runtime.sendMessage({ type: 'ag:saveGif', mode, url: a.url, kind: a.kind, candidates: a.candidates, name: videoTitle(a.liveEl), target: videoTarget(a.liveEl) });
+        };
+        btns.appendChild(gb);
       }
       row.appendChild(btns);
       list.appendChild(row);

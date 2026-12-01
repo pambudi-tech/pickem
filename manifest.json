@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "PickEm",
-  "version": "1.0.1",
+  "version": "2.0.0",
   "description": "Find and download every asset on a page (images, inline SVG, GIF, video, fonts, Lottie), sorted into categories.",
   "permissions": [
     "activeTab",

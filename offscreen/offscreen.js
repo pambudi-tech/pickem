@@ -45,11 +45,41 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg.type === 'off:revoke') for (const u of msg.urls) { URL.revokeObjectURL(u); blobs.delete(u); }
 });
 
-async function run({ jobId, url, mode, candidates, hint }) {
+// The first 10 seconds of a video or stream as a GIF (only made when someone asks for one)
+async function videoGif({ url, kind, candidates, hint }, onProgress) {
+  let src = url;
+  if (candidates) src = (await AGDash.download(candidates, { target: hint, onProgress: p => onProgress(p * 0.3) }))[0].blob;
+  else if (kind === 'stream') {
+    const pl = await AGHls.inspect(url);
+    if (pl.encrypted) throw new Error('This video is encrypted (DRM) and can’t be saved.');
+    src = (await AGHls.preview(url, { seconds: 10, maxBytes: 150e6, minHeight: 480 })).blob;
+  }
+  const from = typeof src === 'string' ? 0 : 0.3;
+  onProgress(from);
+  return AGGif.fromVideo(src, { seconds: 10, onProgress: p => onProgress(from + p * (1 - from)) });
+}
+
+async function run({ jobId, url, mode, candidates, hint, kind }) {
   const send = (type, extra) => chrome.runtime.sendMessage({ type, jobId, ...extra }).catch(() => {});
   try {
     let last = 0;
     const onProgress = p => { if (p - last >= 0.02 || p === 1) { last = p; send('off:progress', { p }); } };
+    // hand a finished file to the background in pieces; it streams them to the Mac helper
+    const sendChunks = async u8 => {
+      for (let i = 0; i < u8.length; i += 4e6) {
+        const piece = u8.subarray(i, i + 4e6);
+        let s = ''; for (let j = 0; j < piece.length; j += 0x8000) s += String.fromCharCode.apply(null, piece.subarray(j, j + 0x8000));
+        await chrome.runtime.sendMessage({ type: 'off:chunk', jobId, b64: btoa(s) });
+      }
+      send('off:done', { files: [] });
+    };
+    if (mode === 'gif' || mode === 'gifcopy') {
+      const gif = await videoGif({ url, kind, candidates, hint }, onProgress);
+      if (mode === 'gifcopy') return sendChunks(new Uint8Array(await gif.arrayBuffer()));
+      const u = URL.createObjectURL(gif); blobs.set(u, gif);
+      send('off:done', { files: [{ url: u, ext: 'gif', suffix: '' }] });
+      return;
+    }
     let parts;
     if (candidates) parts = await AGDash.download(candidates, { onProgress, target: hint }); // byte-range files (Instagram…)
     else {
@@ -58,17 +88,7 @@ async function run({ jobId, url, mode, candidates, hint }) {
       const pick = AGHls.best(pl);
       parts = await AGHls.download(pick.url, pick.audio, { onProgress });
     }
-    if (mode === 'copy') {
-      // hand the joined MP4 to the background in pieces; it streams them to the Mac helper
-      const u8 = new Uint8Array(await parts[0].blob.arrayBuffer());
-      for (let i = 0; i < u8.length; i += 4e6) {
-        const piece = u8.subarray(i, i + 4e6);
-        let s = ''; for (let j = 0; j < piece.length; j += 0x8000) s += String.fromCharCode.apply(null, piece.subarray(j, j + 0x8000));
-        await chrome.runtime.sendMessage({ type: 'off:chunk', jobId, b64: btoa(s) });
-      }
-      send('off:done', { files: [] });
-      return;
-    }
+    if (mode === 'copy') return sendChunks(new Uint8Array(await parts[0].blob.arrayBuffer()));
     const files = parts.map(x => { const u = URL.createObjectURL(x.blob); blobs.set(u, x.blob); return { url: u, ext: x.ext, suffix: x.suffix, live: !!x.live }; });
     send('off:done', { files });
   } catch (e) {

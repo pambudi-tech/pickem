@@ -117,7 +117,7 @@ function videoName(title, host) {
   const t = String(title || '').replace(/^\(\d+\+?\)\s*/, '').replace(/\s*[\/|–-]\s*X\s*$/i, '').replace(/\s+/g, ' ').trim();
   return safe(t || host || 'video').slice(0, 80);
 }
-async function saveStream(tab, url, frameId, mode = 'save', candidates = null, name = '', target = null) {
+async function saveStream(tab, url, frameId, mode = 'save', candidates = null, name = '', target = null, kind = 'stream') {
   const jobId = Math.random().toString(36).slice(2);
   let host = ''; try { host = new URL(tab.url).hostname.replace(/^www\./, ''); } catch {}
   jobs.set(jobId, { tabId: tab.id, frameId, url, mode, name: name ? safe(name).slice(0, 80) : videoName(tab.title, host) });
@@ -125,7 +125,7 @@ async function saveStream(tab, url, frameId, mode = 'save', candidates = null, n
   try {
     await ensureOffscreen();
     tell('ag:streamProgress', { p: 0 });
-    chrome.runtime.sendMessage({ target: 'offscreen', type: 'off:hls', jobId, url, mode, candidates, hint: target });
+    chrome.runtime.sendMessage({ target: 'offscreen', type: 'off:hls', jobId, url, mode, candidates, hint: target, kind });
   } catch (e) { jobs.delete(jobId); tell('ag:streamError', { error: String(e.message || e) }); }
 }
 
@@ -248,7 +248,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     const job = jobs.get(msg.jobId);
     if (!job) { reply(false); return; }
     let f = copyJobs.get(msg.jobId);
-    if (!f) { f = helperFile(`${job.name}.mp4`); copyJobs.set(msg.jobId, f); }
+    if (!f) { f = helperFile(`${job.name}.${job.mode === 'gifcopy' ? 'gif' : 'mp4'}`); copyJobs.set(msg.jobId, f); }
     f.push(Uint8Array.from(atob(msg.b64), c => c.charCodeAt(0)));
     reply(true);
     return;
@@ -256,8 +256,11 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   if (msg.type === 'off:progress' || msg.type === 'off:done' || msg.type === 'off:error') {
     const job = jobs.get(msg.jobId);
     if (!job) return;
-    const tell = (type, extra) => chrome.tabs.sendMessage(job.tabId, { type, url: job.url, mode: job.mode, ...extra }, { frameId: job.frameId }).catch(() => {});
-    if (msg.type === 'off:done' && job.mode === 'copy') {
+    const tell = (type, extra) => {
+      chrome.tabs.sendMessage(job.tabId, { type, url: job.url, mode: job.mode, ...extra }, { frameId: job.frameId }).catch(() => {});
+      chrome.runtime.sendMessage({ type, url: job.url, mode: job.mode, ...extra }).catch(() => {}); // side panel
+    };
+    if (msg.type === 'off:done' && (job.mode === 'copy' || job.mode === 'gifcopy')) {
       jobs.delete(msg.jobId);
       const f = copyJobs.get(msg.jobId); copyJobs.delete(msg.jobId);
       (f ? f.finish() : Promise.reject(new Error('Nothing to copy')))
@@ -330,6 +333,14 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     // Join the stream into one MP4 in the background and save it straight to Downloads.
     // (from the side panel there's no sender tab, so it names the tab)
     const run = t => saveStream(t, msg.url, msg.tabId ? 0 : (sender.frameId ?? 0), 'save', msg.candidates || null, msg.name || '', msg.target || null);
+    if (sender.tab) run(sender.tab);
+    else if (msg.tabId) chrome.tabs.get(msg.tabId).then(run, () => {});
+    return;
+  }
+  if (msg.type === 'ag:saveGif') {
+    // The first 10 seconds of a video (direct file or stream) as a GIF: copied through the
+    // Mac helper (mode 'gifcopy'), or saved to Downloads (mode 'gif')
+    const run = t => saveStream(t, msg.url, msg.tabId ? 0 : (sender.frameId ?? 0), msg.mode === 'gifcopy' ? 'gifcopy' : 'gif', msg.candidates || null, msg.name || '', msg.target || null, msg.kind || 'video');
     if (sender.tab) run(sender.tab);
     else if (msg.tabId) chrome.tabs.get(msg.tabId).then(run, () => {});
     return;
